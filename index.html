@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>DarcyFlame</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>html,body{touch-action:none;overscroll-behavior:none;background:#000}#dfgo{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:9;padding:14px 26px;border-radius:10px;border:1px solid #9c9;background:rgba(10,20,12,.7);color:#dfe;font:600 16px system-ui;letter-spacing:.06em}</style>
+<script>
+(function(){try{var r=window.devicePixelRatio||1;if(r>2&&/iPhone|iPad|Android/.test(navigator.userAgent))Object.defineProperty(window,'devicePixelRatio',{get:function(){return 2;}});}catch(e){}})();
+window.__dfErr=function(m){var d=document.getElementById('dferr');if(!d){d=document.createElement('div');d.id='dferr';d.style.cssText='position:fixed;left:8px;right:8px;top:30%;z-index:99;padding:14px;border-radius:10px;background:rgba(40,8,8,.9);color:#fdd;font:14px system-ui;white-space:pre-wrap';(document.body||document.documentElement).appendChild(d);}d.textContent='DarcyFlame could not start on this device:\n'+m+'\n\nScreenshot this and send it over.';};
+addEventListener('error',function(e){if(!window.__dfstats)window.__dfErr((e.message||'error')+' '+(e.filename||'')+':'+(e.lineno||''));});
+addEventListener('unhandledrejection',function(e){if(!window.__dfstats)window.__dfErr('promise: '+(e.reason&&(e.reason.message||e.reason)));});
+addEventListener('DOMContentLoaded',function(){var c=document.getElementById('canvas');if(c)c.addEventListener('webglcontextlost',function(){window.__dfErr('WebGL context lost (GPU memory). Close other tabs and reload.');});if(!document.createElement('canvas').getContext('webgl2'))window.__dfErr('WebGL2 is not available in this browser.');setTimeout(function(){if(!window.__dfstats)window.__dfErr('Still not running after 60 s (download or memory problem).');},60000);});
+window.__df={a:0,b:0,g:0,so:0,ok:false};window.__dfq=[];window.__dfstats=null;
+(function(){function so(){window.__df.so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;}so();addEventListener('orientationchange',so);if(screen.orientation)screen.orientation.addEventListener('change',so);
+function on(e){if(e.beta==null)return;var d=window.__df;d.a=e.alpha||0;d.b=e.beta;d.g=e.gamma;d.ok=true;}
+var asked=false;function ask(){if(asked)return;asked=true;var b=document.getElementById('dfgo');if(b)b.remove();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().then(function(s){if(s==='granted')addEventListener('deviceorientation',on);}).catch(function(){});}else{addEventListener('deviceorientation',on);}}catch(e){}}
+/* godot55: tilt / gyro steering removed; device orientation is never requested or read */
+})();
+</script>
+<script>/*model_loader*/ /* t323u: restores in flight; Godot stays PAUSED behind the loading screen until this is 0 and __dfIn is empty */
+window.__dfLoad=window.__dfLoad||{pending:0};
+/* LOAD MODEL: device file picker -> GLB bytes (glb, gltf+bin, zip with a glb/gltf) -> base64 for Godot. Nothing is uploaded.*/
+(function(){
+var DB='dfc_models';
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore('m');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function idbPut(v){return idb().then(function(d){return new Promise(function(res){var t=d.transaction('m','readwrite');t.objectStore('m').put(v,'slot:'+v.name);t.oncomplete=function(){res();};t.onerror=function(){res();};});}).catch(function(){});}
+function idbGet(){return idb().then(function(d){return new Promise(function(res){var t=d.transaction('m','readonly');var q=t.objectStore('m').get('last');q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});}).catch(function(){return null;});}
+window.__dfModelClear=function(){return Promise.resolve();};
+function idbAll(){return idb().then(function(d){return new Promise(function(res){var out=[];var q=d.transaction('m','readonly').objectStore('m').openCursor();q.onsuccess=function(){var c=q.result;if(c){if(c.value&&c.value.bytes)out.push(c.value);c.continue();}else res(out);};q.onerror=function(){res(out);};});}).catch(function(){return [];});}
+function b64(u8){var s='',C=0x8000;for(var i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));return btoa(s);}
+function status(m){var e=document.getElementById('dfmst');if(e){e.textContent=m;e.style.display=m?'block':'none';}}
+function hand(name,u8,save,kind){kind=kind||'vehicle';window.__dfIn=window.__dfIn||[];window.__dfIn.push({kind:kind,name:name,b64:b64(u8)});status('Loading '+(kind==='character'?'character ':'')+name+' ('+(u8.length/1048576).toFixed(1)+' MB)...');if(save)idbPut({name:(kind==='character'?'char:':kind==='mapenv'?'env:':kind==='sound'?'snd:':kind==='soundmap'?'sndmap:':'')+name,bytes:u8,kind:kind});}
+window.__dfModelStatus=status;window.__dfGlbFromGltf=function(a,b){return glbFromGltf(a,b);};window.__dfUnzip=function(u){return unzip(u);};
+function glbFromGltf(json,bins){/* pack .gltf + .bin (one buffer) into a GLB; images must be embedded (data URIs) or in bins map*/
+  var j=JSON.parse(json);if(!j.buffers||!j.buffers.length)throw 'gltf has no buffers';
+  var bufs=j.buffers.map(function(b){if(b.uri&&b.uri.indexOf('data:')===0){var s=atob(b.uri.split(',')[1]);var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}var k=decodeURIComponent(b.uri||'').split('/').pop();if(!bins[k])throw 'missing '+k;return bins[k];});
+  /* merge buffers into one, rebasing bufferViews*/
+  var off=[],tot=0;bufs.forEach(function(b){off.push(tot);tot+=Math.ceil(b.length/4)*4;});
+  var imgs=[];(j.images||[]).forEach(function(im,ii){if(im.uri&&im.uri.indexOf('data:')!==0){var k=decodeURIComponent(im.uri).split('/').pop();if(bins[k]){imgs.push([ii,bins[k],im.uri]);}}});
+  var bin=new Uint8Array(tot+imgs.reduce(function(a,x){return a+Math.ceil(x[1].length/4)*4;},0));bufs.forEach(function(b,i){bin.set(b,off[i]);});
+  (j.bufferViews||[]).forEach(function(v){v.byteOffset=(v.byteOffset||0)+off[v.buffer];v.buffer=0;});
+  var p=tot;j.bufferViews=j.bufferViews||[];imgs.forEach(function(x){bin.set(x[1],p);j.bufferViews.push({buffer:0,byteOffset:p,byteLength:x[1].length});var im=j.images[x[0]];delete im.uri;im.bufferView=j.bufferViews.length-1;im.mimeType=/\.png$/i.test(x[2])?'image/png':'image/jpeg';p+=Math.ceil(x[1].length/4)*4;});
+  j.buffers=[{byteLength:bin.length}];
+  var js=new TextEncoder().encode(JSON.stringify(j));var jl=Math.ceil(js.length/4)*4;var out=new Uint8Array(12+8+jl+8+bin.length);var dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
+  dv.setUint32(20+jl,bin.length,true);dv.setUint32(24+jl,0x004E4942,true);out.set(bin,28+jl);return out;}
+async function unzip(u8){/* minimal zip reader (stored + deflate) using DecompressionStream. Keys keep the full zip path so folders can classify. */
+  var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 'not a zip';
+  var n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true),out={};
+  for(var i=0;i<n;i++){var m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    var name=new TextDecoder().decode(u8.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;if(name.endsWith('/'))continue;
+    var ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+cs),data;
+    if(m===0)data=raw;else if(m===8){var s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));data=new Uint8Array(await new Response(s).arrayBuffer());}else continue;
+    out[name.replace(/\\/g,'/')]=data;}
+  return out;}
+function baseOf(p){return String(p).replace(/\\/g,'/').split('/').pop();}
+function skinKind(n){n=String(n).split('/').pop().toLowerCase();if(/\.glb$/.test(n))return 'glb';if(/edge|wallbump|wall_bump/.test(n))return 'wallbump';if(/height|disp/.test(n))return 'height';if(/rough/.test(n))return 'rough';if(/cloud/.test(n))return 'clouds';if(/rim|wall/.test(n)&&!/warthog|wall_/.test(n))return 'rim';if(/bump/.test(n))return /edge|wall/.test(n)?'wallbump':'height';if(/normal|_nrm/.test(n))return 'skip';return 'albedo';}
+function glbExtent(u8){try{if(!u8||u8.length<20)return 0;var dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);if(dv.getUint32(0,true)!==0x46546C67)return 0;var jl=dv.getUint32(12,true);var j=JSON.parse(new TextDecoder().decode(u8.subarray(20,20+jl)));var acc=j.accessors||[],ext=0;for(var i=0;i<acc.length;i++){var a=acc[i];if(!a.min||!a.max||a.type!=='VEC3')continue;ext=Math.max(ext,Math.abs(a.max[0]-a.min[0]),Math.abs(a.max[1]-a.min[1]),Math.abs(a.max[2]-a.min[2]));}return ext;}catch(e){return 0;}}
+/* godot32 (t343u): classify by folder, then name, then content. A map can never load as a vehicle. */
+function classify(path,u8){var p=String(path).replace(/\\/g,'/'),low=p.toLowerCase(),base=baseOf(low);
+  if(!base||base==='.'||base==='__macosx'||/(^|\/)\./.test(base))return {kind:'skip',why:'hidden'};
+  if(/\.(ogg|wav|mp3)$/i.test(base))return {kind:'sound'};
+  if(/(^|\/)(sounds?|audio|sfx)\//i.test(low)&&/\.json$/i.test(base))return {kind:'soundmap'};
+  if(/^sounds?(-?map)?\.json$/i.test(base))return {kind:'soundmap'};
+  if(/\.(png|jpe?g|webp)$/i.test(base)){
+    if(/(^|\/)(bump|skin|walls?|ring|lehto)\//i.test(low)||/lehto|halo_inner|ring_edge|inner_height|inner_cloud|inner_rough|wallbump/.test(base)){
+      var sk=skinKind(base);if(sk==='skip'||sk==='glb')return {kind:'skip',why:'skin-'+sk};return {kind:'skin_'+sk};
+    }
+    return {kind:'skip',why:'loose-image'};
+  }
+  if(/\.json$/i.test(base)){if(/(^|\/)(maps?|levels?)\//i.test(low)||/cartographer|island|mission|mapenv/.test(base))return {kind:'mapenv'};return {kind:'skip',why:'json'};}
+  if(/\.(glb|gltf)$/i.test(base)){
+    if(/(^|\/)(maps?|levels?)\//i.test(low))return {kind:'map',why:'folder'};
+    if(/(^|\/)(characters?|chars?|bipeds?)\//i.test(low))return {kind:'character',why:'folder'};
+    if(/(^|\/)(vehicles?|garage|models?)\//i.test(low))return {kind:'vehicle',why:'folder'};
+    if(/cartographer|island|mission_0|_map\.|level[_-]|forerunner.?map/.test(base))return {kind:'map',why:'name'};
+    if(/elite|marine|grunt|jackal|hunter|pilot|soldier|spartan|masterchief|biped|character/.test(base))return {kind:'character',why:'name'};
+    var ext=glbExtent(u8);
+    if(ext>=250)return {kind:'map',why:'size '+Math.round(ext)+' m'};
+    return {kind:'vehicle',why:ext>0?('size '+Math.round(ext)+' m'):'model'};
+  }
+  if(/\.(fbx|obj|blend|dae|3ds|max)$/i.test(base))return {kind:'skip',why:'export-as-glb'};
+  return {kind:'skip',why:'type'};
+}
+window.__dfClassify=classify;window.__dfGlbExtent=glbExtent;
+function binsFrom(items){var b={};items.forEach(function(x){b[baseOf(x.path||x.name)]=x.bytes;});return b;}
+async function shrink(u8,name,lim){try{var bm=await createImageBitmap(new Blob([u8]));if(bm.width<=lim&&/\.(png|jpe?g|webp)$/i.test(name))return u8;var w=Math.min(lim,bm.width),h=Math.max(1,Math.round(bm.height*w/bm.width));var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);
+  var bl=await new Promise(function(r){c.toBlob(r,'image/png');});return new Uint8Array(await bl.arrayBuffer());}catch(e){return u8;}}
+/* world store (maps + skin) */
+var WDB='dfc_world';
+function widb(){return new Promise(function(res,rej){var r=indexedDB.open(WDB,1);r.onupgradeneeded=function(){r.result.createObjectStore('w');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function wput(k,v){return widb().then(function(d){return new Promise(function(res){var t=d.transaction('w','readwrite');t.objectStore('w').put(v,k);t.oncomplete=function(){res();};t.onerror=function(){res();};});}).catch(function(){});}
+function wget(k){return widb().then(function(d){return new Promise(function(res){var q=d.transaction('w','readonly').objectStore('w').get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});}).catch(function(){return null;});}
+window.__dfMapsClear=function(){return wput('maps',[]);};
+window.__dfAddMaps=async function(g){var old=(await wget('maps'))||[];g.forEach(function(x){old.push({name:baseOf(x.name),bytes:x.bytes});sendMap(x.name,x.bytes);});await wput('maps',old.slice(0,12));};
+function sendMap(name,u8){window.__dfIn=window.__dfIn||[];window.__dfIn.push({kind:'map',name:baseOf(name),b64:b64(u8)});}
+function sendSkin(kind,name,u8){window.__dfIn=window.__dfIn||[];window.__dfIn.push({kind:'skin_'+kind,name:baseOf(name),b64:b64(u8)});}
+function showSummary(rows){
+  var el=document.getElementById('dfsum');if(!el){el=document.createElement('div');el.id='dfsum';
+    el.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right));left:auto;top:calc(64px + env(safe-area-inset-top));z-index:9;max-width:min(360px,calc(100vw - 24px));max-height:45vh;overflow:auto;padding:12px 14px;border-radius:10px;border:1px solid rgba(127,212,255,.55);background:rgba(6,16,24,.92);color:#dff6ff;font:13px/1.45 system-ui;text-shadow:0 1px 2px #000';
+    document.body.appendChild(el);}
+  var order=['Maps','Vehicles','Characters','Ring skin','Sounds','Skipped'];
+  var html='<div style="color:#7fd4ff;letter-spacing:.08em;font-weight:700;margin-bottom:6px">LOAD EVERYTHING</div>';
+  order.forEach(function(cat){if(!rows[cat]||!rows[cat].length)return;
+    html+='<div style="margin:6px 0 2px;color:#bfffd0;font-weight:700">'+cat+' <span style="opacity:.7">('+rows[cat].length+')</span></div>';
+    rows[cat].forEach(function(line){html+='<div style="padding-left:8px;opacity:.95">'+line+'</div>';});});
+  var other=Object.keys(rows).filter(function(k){return order.indexOf(k)<0&&rows[k].length;});
+  other.forEach(function(cat){html+='<div style="margin:6px 0 2px;color:#bfffd0;font-weight:700">'+cat+' ('+rows[cat].length+')</div>';rows[cat].forEach(function(line){html+='<div style="padding-left:8px">'+line+'</div>';});});
+  html+='<div id="dfsumx" style="margin-top:8px;color:#7fd4ff;cursor:pointer;font-weight:600">Dismiss</div>';
+  el.innerHTML=html;el.style.display='block';
+  var x=document.getElementById('dfsumx');if(x)x.onclick=function(e){e.stopPropagation();el.style.display='none';};
+  window.__dfLoadSummary=rows;
+  try{window.__dfIn=window.__dfIn||[];window.__dfIn.push({kind:'loadsum',name:'summary',b64:btoa(unescape(encodeURIComponent(JSON.stringify(rows))))});}catch(e){}
+}
+async function loadEverything(files){try{
+  window.__dfLoad=window.__dfLoad||{pending:0};window.__dfLoad.pending++;
+  status('Reading files...');
+  var items=[];
+  async function addFile(name,u8){
+    if(/\.zip$/i.test(name)){var z=await unzip(u8);for(var k in z)await addFile((name.replace(/\.zip$/i,'')+'/'+k).replace(/\/+/g,'/'),z[k]);}
+    else items.push({path:name,bytes:u8});
+  }
+  for(var i=0;i<files.length;i++){var f=files[i];
+    if(f.bytes)await addFile(f.name||f.path||('file'+i),f.bytes instanceof Uint8Array?f.bytes:new Uint8Array(f.bytes));
+    else await addFile(f.name,new Uint8Array(await f.arrayBuffer()));
+  }
+  var rows={Maps:[],Vehicles:[],Characters:[],'Ring skin':[],Sounds:[],Skipped:[]};
+  var maps=[],envs=[],skins=[],vehicles=[],chars=[],sounds=0,soundmaps=0;
+  var used={};
+  for(var j=0;j<items.length;j++){var it=items[j],c=classify(it.path,it.bytes),nm=baseOf(it.path);
+    if(used[c.kind+'|'+nm]&&c.kind!=='skip')continue;used[c.kind+'|'+nm]=1;
+    if(c.kind==='map'){maps.push({name:nm,bytes:it.bytes,path:it.path});rows.Maps.push(nm+(c.why?'  — '+c.why:''));}
+    else if(c.kind==='mapenv'){envs.push(it);rows.Maps.push(nm+'  — environment');}
+    else if(c.kind==='vehicle'){vehicles.push(it);rows.Vehicles.push(nm+(c.why?'  — '+c.why:''));}
+    else if(c.kind==='character'){chars.push(it);rows.Characters.push(nm);}
+    else if(c.kind.indexOf('skin_')===0){skins.push({kind:c.kind.slice(5),name:nm,bytes:it.bytes});rows['Ring skin'].push(nm+'  — '+c.kind.slice(5));}
+    else if(c.kind==='sound'){hand(nm,it.bytes,true,'sound');sounds++;rows.Sounds.push(nm);}
+    else if(c.kind==='soundmap'){hand(nm,it.bytes,true,'soundmap');soundmaps++;rows.Sounds.push(nm+'  — event map');}
+    else {var why=c.why||'';if(why==='export-as-glb')rows.Skipped.push(nm+': export as .glb from Blender (File > Export > glTF 2.0, binary)');else if(why!=='hidden'&&why!=='type'&&why!=='loose-image'&&why!=='json')rows.Skipped.push(nm+(why?('  — '+why):''));}
+  }
+  envs.forEach(function(x){hand(baseOf(x.path),x.bytes,true,'mapenv');});
+  if(maps.length){var old=(await wget('maps'))||[];maps.forEach(function(x){old.push({name:x.name,bytes:x.bytes});sendMap(x.name,x.bytes);});await wput('maps',old.slice(0,12));}
+  if(skins.length){var saved=(await wget('skin'))||{};
+    for(var s=0;s<skins.length;s++){var sk=skins[s];if(sk.kind==='skip'||sk.kind==='glb')continue;
+      var u=await shrink(sk.bytes,sk.name,sk.kind==='height'?8192:4096);var nm2=sk.name;if(u!==sk.bytes)nm2=sk.name.replace(/\.[^.]+$/,'')+'.png';
+      saved[sk.kind]={name:nm2,bytes:u};sendSkin(sk.kind,nm2,u);}
+    await wput('skin',saved);
+  }
+  chars.forEach(function(x){hand(baseOf(x.path),x.bytes,true,'character');});
+  var bins=binsFrom(items);
+  vehicles.forEach(function(x){
+    var n=baseOf(x.path);
+    if(/\.gltf$/i.test(n)){try{hand(n.replace(/\.gltf$/i,'.glb'),glbFromGltf(new TextDecoder().decode(x.bytes),bins),true,'vehicle');}catch(e){rows.Skipped.push(n+': '+e);}}
+    else hand(n,x.bytes,true,'vehicle');
+  });
+  var total=maps.length+vehicles.length+chars.length+skins.length+sounds+soundmaps;
+  status(total?'Loaded '+total+' file(s). See the summary.':'Nothing to load.');
+  showSummary(rows);
+ }catch(err){status('Load failed: '+err);console&&console.error&&console.error(err);}
+ finally{window.__dfLoad.pending--;}
+}
+window.__dfLoadEverything=loadEverything;
+window.__dfSkinItems=async function(a){/* keep old hook: treat items as already-named skin files */
+  return loadEverything((a||[]).map(function(x){return {name:'skin/'+(x.name||'skin.png'),bytes:x.bytes};}));};
+addEventListener('DOMContentLoaded',function(){
+  var inp=document.createElement('input');inp.type='file';inp.id='dfeveryfile';inp.multiple=true;
+  inp.accept='.glb,.gltf,.bin,.zip,.png,.jpg,.jpeg,.webp,.ogg,.wav,.mp3,.json,model/gltf-binary,image/*';inp.style.display='none';
+  inp.addEventListener('change',async function(){var fl=Array.prototype.slice.call(inp.files);var packed=[];for(var i=0;i<fl.length;i++)packed.push({name:fl[i].name,bytes:new Uint8Array(await fl[i].arrayBuffer())});inp.value='';loadEverything(packed);});document.body.appendChild(inp);
+  var b=document.createElement('button');b.id='dfeverybtn';b.textContent='LOAD EVERYTHING';
+  b.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));z-index:8;padding:10px 14px;border-radius:8px;border:1px solid rgba(127,212,255,.7);background:rgba(8,22,28,.75);color:#e8fbff;font:700 14px system-ui;letter-spacing:.06em';
+  b.addEventListener('click',function(e){e.stopPropagation();inp.click();});b.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});document.body.appendChild(b);
+  var s=document.getElementById('dfmst');if(!s){s=document.createElement('div');s.id='dfmst';s.style.cssText='display:none;position:fixed;left:10px;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:8;color:#ffd9a0;font:13px system-ui;text-shadow:0 1px 2px #000';document.body.appendChild(s);}
+  window.__dfLoad.pending++;
+  var seen={};
+  idbAll().then(function(vs){vs.sort(function(a,b){return (a.kind==='character')-(b.kind==='character');});vs.forEach(function(v){if(seen[v.name])return;seen[v.name]=1;var kd=v.kind||'vehicle';hand(v.name.replace(/^(char|env|snd|sndmap):/,''),new Uint8Array(v.bytes),false,kd);});}).then(function(){return wget('skin');}).then(function(sk){if(sk)for(var k in sk)sendSkin(k,sk[k].name,new Uint8Array(sk[k].bytes));}).then(function(){return wget('maps');}).then(function(m){if(m&&m.length){m.forEach(function(x){sendMap(x.name,new Uint8Array(x.bytes));});status('Restoring '+m.length+' map(s) from this device...');}}).finally(function(){window.__dfLoad.pending--;});
+});
+})();
+
+/* godot24 (t325u): ask the browser to keep this site's storage (no eviction), and BACKUP SAVE / RESTORE SAVE:
+   every saved model, character, map, skin and setting from IndexedDB + localStorage into one .dfsave file on the device,
+   and back. Nothing is uploaded anywhere. */
+(function(){
+var DBS=[['dfc_models','m'],['dfc_world','w']];
+function st(m){if(window.__dfModelStatus)window.__dfModelStatus(m);}
+function open(db,store){return new Promise(function(res,rej){var r=indexedDB.open(db,1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains(store))r.result.createObjectStore(store);};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function all(db,store){return open(db,store).then(function(d){return new Promise(function(res){var out=[];var q=d.transaction(store,'readonly').objectStore(store).openCursor();q.onsuccess=function(){var c=q.result;if(c){out.push([c.key,c.value]);c.continue();}else res(out);};q.onerror=function(){res(out);};});});}
+function putAll(db,store,items){return open(db,store).then(function(d){return new Promise(function(res){var t=d.transaction(store,'readwrite');var s=t.objectStore(store);items.forEach(function(kv){s.put(kv[1],kv[0]);});t.oncomplete=function(){res();};t.onerror=function(){res();};});});}
+// binary blobs out of the values so the header stays small JSON
+function strip(v,bins){if(v instanceof Uint8Array){bins.push(v);return {__bin:bins.length-1};}if(v instanceof ArrayBuffer){bins.push(new Uint8Array(v));return {__bin:bins.length-1};}
+  if(Array.isArray(v))return v.map(function(x){return strip(x,bins);});if(v&&typeof v==='object'){var o={};for(var k in v)o[k]=strip(v[k],bins);return o;}return v;}
+function fill(v,bins){if(v&&typeof v==='object'&&!Array.isArray(v)&&'__bin' in v)return bins[v.__bin];if(Array.isArray(v))return v.map(function(x){return fill(x,bins);});
+  if(v&&typeof v==='object'){var o={};for(var k in v)o[k]=fill(v[k],bins);return o;}return v;}
+window.__dfBackup=async function(){var bins=[],dbs=[];for(var i=0;i<DBS.length;i++){var it=await all(DBS[i][0],DBS[i][1]).catch(function(){return [];});dbs.push({db:DBS[i][0],store:DBS[i][1],items:it.map(function(kv){return [kv[0],strip(kv[1],bins)];})});}
+  var ls={};for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);if(/^dfc_/.test(k))ls[k]=localStorage.getItem(k);}
+  var head=new TextEncoder().encode(JSON.stringify({v:1,date:new Date().toISOString(),dbs:dbs,ls:ls,sizes:bins.map(function(b){return b.length;})}));
+  var hl=new Uint8Array(4);new DataView(hl.buffer).setUint32(0,head.length,true);
+  return new Blob([new TextEncoder().encode('DFSAVE1\n'),hl,head].concat(bins),{type:'application/octet-stream'});};
+window.__dfRestore=async function(u8){var tag=new TextDecoder().decode(u8.subarray(0,8));if(tag!=='DFSAVE1\n')throw 'not a DarcyFlame save';
+  var hl=new DataView(u8.buffer,u8.byteOffset+8,4).getUint32(0,true);var head=JSON.parse(new TextDecoder().decode(u8.subarray(12,12+hl)));
+  var p=12+hl,bins=head.sizes.map(function(n){var b=u8.slice(p,p+n);p+=n;return b;});
+  for(var i=0;i<head.dbs.length;i++){var d=head.dbs[i];await putAll(d.db,d.store,d.items.map(function(kv){return [kv[0],fill(kv[1],bins)];}));}
+  for(var k in head.ls)localStorage.setItem(k,head.ls[k]);return head;};
+function btn(id,label,top,fn){var b=document.createElement('button');b.id=id;b.textContent=label;
+  b.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc('+top+'px + env(safe-area-inset-top));z-index:8;padding:6px 10px;border-radius:6px;border:1px solid rgba(150,230,150,.6);background:rgba(10,30,20,.72);color:#bfffd0;font:600 12px system-ui;letter-spacing:.04em';
+  b.addEventListener('click',function(e){e.stopPropagation();fn();});b.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});document.body.appendChild(b);}
+addEventListener('DOMContentLoaded',function(){
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(function(p){if(!p)return navigator.storage.persist();return p;}).then(function(p){window.__dfPersisted=!!p;});}catch(e){}
+  var inp=document.createElement('input');inp.type='file';inp.id='dfrestorefile';inp.accept='.dfsave,application/octet-stream';inp.style.display='none';document.body.appendChild(inp);
+  inp.addEventListener('change',async function(){var f=inp.files[0];inp.value='';if(!f)return;try{st('Restoring save '+(f.size/1048576).toFixed(1)+' MB...');var h=await window.__dfRestore(new Uint8Array(await f.arrayBuffer()));st('Save from '+h.date+' restored, reloading...');setTimeout(function(){location.reload();},600);}catch(e){st('Restore failed: '+e);}});
+  btn('dfbackupbtn','BACKUP SAVE',108,async function(){try{st('Packing save...');var bl=await window.__dfBackup();var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='darcyflame-'+new Date().toISOString().slice(0,10)+'.dfsave';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);st('Save file ready ('+(bl.size/1048576).toFixed(1)+' MB). Keep it in Files; RESTORE SAVE on any new link.');}catch(e){st('Backup failed: '+e);}});
+  btn('dfrestorebtn','RESTORE SAVE',146,function(){inp.click();});
+});
+})();
+</script>
+
+<script>
+/* godot60: split bottom 20% hold (LEFT = thrust, RIGHT = lift) for iOS WebKit even if Godot misses ScreenTouch; multi-touch safe */
+(function(){
+  window.__dfJsThrust=0;
+  window.__dfJsLift=0;
+  var ptrs={};
+  function chrome(el){while(el){if(el.tagName==='BUTTON'||el.tagName==='INPUT'||(el.id&&el.id!=='dfgo'&&el.id.indexOf('df')===0))return true;el=el.parentElement;}return false;}
+  function zoneOf(x,y){var h=window.innerHeight||1,w=window.innerWidth||1;if(y<h*0.80)return 0;return x>=w*0.5?2:1;}
+  function syncTouches(e){
+    var t=0,l=0,ts=e.touches||[];
+    for(var i=0;i<ts.length;i++){
+      var ti=ts[i];if(chrome(ti.target))continue;
+      var z=zoneOf(ti.clientX,ti.clientY);
+      if(z===1)t=1;else if(z===2)l=1;
+    }
+    window.__dfJsThrust=t;window.__dfJsLift=l;
+  }
+  function syncPtrs(){
+    var t=0,l=0;
+    for(var k in ptrs){if(ptrs[k]===1)t=1;else if(ptrs[k]===2)l=1;}
+    window.__dfJsThrust=t;window.__dfJsLift=l;
+  }
+  function pDown(e){if(e.pointerType==='touch')return;if(chrome(e.target))return;var z=zoneOf(e.clientX,e.clientY);if(z){ptrs[e.pointerId]=z;syncPtrs();}}
+  function pUp(e){if(e.pointerType==='touch')return;if(e.pointerId in ptrs){delete ptrs[e.pointerId];syncPtrs();}}
+  addEventListener('touchstart',syncTouches,{capture:true,passive:true});
+  addEventListener('touchmove',syncTouches,{capture:true,passive:true});
+  addEventListener('touchend',syncTouches,{capture:true,passive:true});
+  addEventListener('touchcancel',syncTouches,{capture:true,passive:true});
+  addEventListener('pointerdown',pDown,true);
+  addEventListener('pointerup',pUp,true);
+  addEventListener('pointercancel',pUp,true);
+  addEventListener('blur',function(){ptrs={};window.__dfJsThrust=0;window.__dfJsLift=0;});
+})();
+</script>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13361236,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
